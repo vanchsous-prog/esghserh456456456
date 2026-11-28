@@ -71,13 +71,12 @@ final class LocalBuddyAI {
             char c = body.charAt(i);
             if (escaped) {
                 switch (c) {
-                    case 'n' -> out.append('\\n');
-                    case 'r' -> out.append('\\r');
-                    case 't' -> out.append('\\t');
-                    default -> out.append(c);
+                case 'n' -> out.append('\n');
+case 'r' -> out.append('\r');
+case 't' -> out.append('\t');
                 }
                 escaped = false;
-            } else if (c == '\\\\') {
+            } else if (c == '\\') {
                 escaped = true;
             } else if (c == '"') {
                 break;
