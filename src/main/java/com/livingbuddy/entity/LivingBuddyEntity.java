@@ -15,7 +15,11 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.nbt.NbtCompound;
 import java.util.UUID;
-import net.minecraft.world.World;
+import net.minecraft.world.World;import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
+import net.minecraft.util.Uuids;
+
 
 import java.util.EnumSet;
 
@@ -33,7 +37,6 @@ public final class LivingBuddyEntity extends PathAwareEntity {
         this.setCustomName(net.minecraft.text.Text.literal("Living Buddy"));
         this.setCustomNameVisible(true);
     }
-
     public static DefaultAttributeContainer.Builder createBuddyAttributes() {
         return MobEntity.createMobAttributes()
                 .add(EntityAttributes.MAX_HEALTH, 24.0)
@@ -50,10 +53,9 @@ public final class LivingBuddyEntity extends PathAwareEntity {
         this.goalSelector.add(9, new LookAroundGoal(this));
     }
 
-
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
-        if (this.getWorld().isClient) {
+        if (this.getEntityWorld().isClient()) {
             return this.ownerUuid == null || this.ownerUuid.equals(player.getUuid())
                     ? ActionResult.SUCCESS : ActionResult.PASS;
         }
@@ -73,20 +75,22 @@ public final class LivingBuddyEntity extends PathAwareEntity {
     }
 
     @Override
-    protected void writeCustomData(net.minecraft.nbt.NbtCompound nbt) {
-        super.writeCustomData(nbt);
-        if (ownerUuid != null) nbt.putUuid("BuddyOwner", ownerUuid);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        if (ownerUuid != null) {
+            view.put("BuddyOwner", Uuids.INT_ARRAY_CODEC, ownerUuid);
+        }
     }
 
     @Override
-    protected void readCustomData(net.minecraft.nbt.NbtCompound nbt) {
-        super.readCustomData(nbt);
-        ownerUuid = nbt.containsUuid("BuddyOwner") ? nbt.getUuid("BuddyOwner") : null;
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        ownerUuid = view.read("BuddyOwner", Uuids.INT_ARRAY_CODEC).orElse(null);
     }
 
     private PlayerEntity findOwner() {
         if (ownerUuid == null) return null;
-        return this.getWorld().getPlayerByUuid(ownerUuid);
+        return this.getEntityWorld().getPlayerByUuid(ownerUuid);
     }
 
     @Override
@@ -121,9 +125,9 @@ public final class LivingBuddyEntity extends PathAwareEntity {
 
         @Override
         public boolean canStart() {
-            if (buddy.getWorld().isClient) return false;
+            if (buddy.getEntityWorld().isClient()) return false;
             PlayerEntity player = buddy.ownerUuid == null
-                    ? buddy.getWorld().getClosestPlayer(buddy, stopDistance)
+                    ? buddy.getEntityWorld().getClosestPlayer(buddy, stopDistance)
                     : buddy.findOwner();
             if (player == null || !player.isAlive() || player.isSpectator()
                     || buddy.squaredDistanceTo(player) < startDistance * startDistance) {
