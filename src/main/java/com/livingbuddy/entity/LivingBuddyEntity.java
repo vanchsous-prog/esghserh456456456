@@ -78,14 +78,14 @@ public final class LivingBuddyEntity extends PathAwareEntity {
     protected void writeCustomData(WriteView view) {
         super.writeCustomData(view);
         if (ownerUuid != null) {
-            view.put("BuddyOwner", Uuids.INT_ARRAY_CODEC, ownerUuid);
+            view.put("BuddyOwner", Uuids.CODEC, ownerUuid);
         }
     }
 
     @Override
     protected void readCustomData(ReadView view) {
         super.readCustomData(view);
-        ownerUuid = view.read("BuddyOwner", Uuids.INT_ARRAY_CODEC).orElse(null);
+        ownerUuid = view.read("BuddyOwner", Uuids.CODEC).orElse(null);
     }
 
     private PlayerEntity findOwner() {
